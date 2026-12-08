@@ -16,8 +16,7 @@ I’m the Director of Development at Wesco, where I work on the entroCIM platfor
 
 ## **Laptop Closed. Now What**
 
-When I shut the laptop down, I like to trade screens for things I can actually touch, build, or eat.  
-I love to cook, bake, and spend a weekend tending to my smoker or the pizza oven. I like to make my own pizza dough from scratch or smoke whatever meat Costco has on sale.
+When I shut the laptop down, I like to trade screens for things I can actually touch, build, or eat.  I love to cook, bake, and spend a weekend tending to my smoker or the pizza oven. I like to make my own pizza dough from scratch or smoke whatever meat Costco has on sale.
 
 I feel like I am always picking up a new hobby. This year it has been photography (especially chasing meteor showers and dark skies), along with drawing, acrylic painting, and golfing.
 

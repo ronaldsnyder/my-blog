@@ -1,6 +1,6 @@
 ---
 title: Hi, my name is Ron
-description: Who are you?
+description: Who am I?
 date: 2026-12-07
 topic: Life
 featured: true

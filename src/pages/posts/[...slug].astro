@@ -3,9 +3,11 @@ import { render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Photo from '../../components/Photo.astro';
+import PhotoViewer from '../../components/PhotoViewer.astro';
 import PostCard from '../../components/PostCard.astro';
 import TagList from '../../components/TagList.astro';
 import { topicFor } from '../../consts';
+import type { ImageMetadata } from 'astro';
 import { getPosts, formatDate, readingTime, type Post } from '../../utils';
 
 export async function getStaticPaths() {
@@ -24,6 +26,13 @@ const { title, description, date, topic, tags, cover, coverAlt, coverCaption, co
 const t = topicFor(topic);
 const more = all.filter((p) => p.data.topic === topic && p.id !== post.id).slice(0, 3);
 const ogImage = cover ? (await getImage({ src: cover, width: 1200 })).src : undefined;
+
+// The large version a photo opens to: up to 2000px wide, never bigger than the upload.
+const largeUrl = async (src: ImageMetadata) =>
+  (await getImage({ src, width: Math.min(src.width, 2000) })).src;
+const coverLarge = cover && (await largeUrl(cover));
+const photos = await Promise.all((gallery ?? []).map(async (g) => ({ ...g, large: await largeUrl(g.image) })));
+const enlargeLabel = (alt?: string) => (alt ? `Enlarge photo: ${alt}` : 'Enlarge photo');
 ---
 
 <BaseLayout title={title} description={description} image={ogImage}>
@@ -37,7 +46,9 @@ const ogImage = cover ? (await getImage({ src: cover, width: 1200 })).src : unde
   {
     cover && (
       <figure class="container cover">
-        <Photo src={cover} alt={coverAlt ?? ''} height={600} focus={coverFocus} radius={20} tint={t.tint} widths={[800, 1200, 1800]} sizes="(max-width: 1240px) 100vw, 1200px" loading="eager" />
+        <a href={coverLarge} target="_blank" rel="noopener" data-photo={coverCaption ?? ''} aria-label={enlargeLabel(coverAlt)}>
+          <Photo src={cover} alt={coverAlt ?? ''} height={600} focus={coverFocus} radius={20} tint={t.tint} widths={[800, 1200, 1800]} sizes="(max-width: 1240px) 100vw, 1200px" loading="eager" />
+        </a>
         {coverCaption && <figcaption>{coverCaption}</figcaption>}
       </figure>
     )
@@ -48,11 +59,13 @@ const ogImage = cover ? (await getImage({ src: cover, width: 1200 })).src : unde
   </article>
 
   {
-    gallery && gallery.length > 0 && (
+    photos.length > 0 && (
       <div class="gallery">
-        {gallery.map((g) => (
+        {photos.map((g) => (
           <figure>
-            <Image src={g.image} alt={g.alt ?? g.caption ?? ''} widths={[400, 800]} sizes="(max-width: 700px) 100vw, 320px" class="g-img" />
+            <a href={g.large} target="_blank" rel="noopener" data-photo={g.caption ?? ''} aria-label={enlargeLabel(g.alt ?? g.caption)}>
+              <Image src={g.image} alt={g.alt ?? g.caption ?? ''} widths={[400, 800]} sizes="(max-width: 700px) 100vw, 320px" class="g-img" />
+            </a>
             {g.caption && <figcaption>{g.caption}</figcaption>}
           </figure>
         ))}
@@ -107,6 +120,8 @@ const ogImage = cover ? (await getImage({ src: cover, width: 1200 })).src : unde
       </section>
     )
   }
+
+  <PhotoViewer />
 </BaseLayout>
 
 <style>

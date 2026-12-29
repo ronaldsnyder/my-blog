@@ -1,0 +1,135 @@
+---
+// Full-screen photo viewer. Any link with `data-photo` on the page opens here,
+// and so do photos placed in the post text. Without JavaScript, the links open in a new tab.
+---
+
+<dialog class="viewer" aria-label="Photo viewer">
+  <figure>
+    <img alt="" />
+    <figcaption aria-live="polite"><span class="v-caption"></span><span class="v-count"></span></figcaption>
+  </figure>
+  <button type="button" class="v-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+  <button type="button" class="v-prev" aria-label="Previous photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <button type="button" class="v-next" aria-label="Next photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const find = <T extends Element>(selector: string) => viewer.querySelector<T>(selector)!;
+  const caption = find<HTMLElement>('.v-caption');
+  const count = find<HTMLElement>('.v-count');
+  const prev = find<HTMLButtonElement>('.v-prev');
+  const next = find<HTMLButtonElement>('.v-next');
+
+  // Photos in the post text are plain images, so turn them into links like the others.
+  document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+    if (img.closest('a')) return;
+    const link = document.createElement('a');
+    link.href = img.src;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.dataset.photo = img.title || '';
+    link.setAttribute('aria-label', `Enlarge photo${img.alt ? `: ${img.alt}` : ''}`);
+    img.replaceWith(link);
+    link.append(img);
+  });
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-photo]')];
+  let current = 0;
+
+  function show(index: number) {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    // A new element each time, so the last photo doesn't linger under the next caption.
+    const img = document.createElement('img');
+    img.alt = link.querySelector('img')?.alt ?? '';
+    img.src = link.href;
+    find('img').replaceWith(img);
+    caption.textContent = link.dataset.photo ?? '';
+    count.textContent = links.length > 1 ? `${current + 1} of ${links.length}` : '';
+  }
+
+  prev.hidden = next.hidden = links.length < 2;
+  prev.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+
+  links.forEach((link, index) =>
+    link.addEventListener('click', (event) => {
+      // Leave Cmd/Ctrl/Shift-click alone so it still opens a tab or window.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(index);
+      viewer.showModal();
+    }),
+  );
+
+  // Clicking anywhere but the photo, caption, or arrows closes the viewer. Esc is built in.
+  viewer.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target.closest('.v-close') || !target.closest('img, figcaption, button')) viewer.close();
+  });
+
+  viewer.addEventListener('keydown', (event) => {
+    if (links.length < 2) return;
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+
+  // Swipe left or right with one finger. Ignored while pinch-zoomed, when a swipe means "pan".
+  let startX: number | null = null;
+  let startY = 0;
+  viewer.addEventListener('touchstart', (event) => {
+    const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+    startX = event.touches.length === 1 && !zoomed ? event.touches[0].clientX : null;
+    startY = event.touches[0].clientY;
+  }, { passive: true });
+  viewer.addEventListener('touchend', (event) => {
+    if (startX === null || links.length < 2) return;
+    const dx = event.changedTouches[0].clientX - startX;
+    const dy = event.changedTouches[0].clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+  });
+</script>
+
+<style is:global>
+  a[data-photo] { display: block; cursor: zoom-in; }
+  html:has(.viewer[open]) { overflow: hidden; }
+
+  .viewer {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; background: rgb(8 10 12 / 0.94); color: var(--text);
+  }
+  .viewer::backdrop { background: transparent; }
+  .viewer figure {
+    margin: 0; height: 100%; padding: 64px 72px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  }
+  .viewer img { min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+  .viewer figcaption { flex: none; display: flex; gap: 14px; font-size: 15px; }
+  .viewer .v-count { color: var(--dim); }
+
+  .viewer button {
+    position: absolute; width: 48px; height: 48px; padding: 12px; border: 0; border-radius: 999px;
+    background: rgb(23 27 32 / 0.8); color: var(--text); cursor: pointer;
+  }
+  .viewer button[hidden] { display: none; }
+  .viewer button:hover { background: var(--border); }
+  .viewer button:focus-visible { border-radius: 999px; }
+  .viewer svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .viewer .v-close { top: 10px; right: 12px; }
+  .viewer .v-prev, .viewer .v-next { top: calc(50% - 24px); }
+  .viewer .v-prev { left: 12px; }
+  .viewer .v-next { right: 12px; }
+
+  @media (max-width: 640px) {
+    .viewer figure { padding: 64px 8px 84px; }
+    .viewer .v-prev, .viewer .v-next { top: auto; bottom: 20px; }
+  }
+</style>

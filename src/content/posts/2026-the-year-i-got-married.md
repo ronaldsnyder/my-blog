@@ -16,6 +16,9 @@ gallery:
   - image: ../../assets/images/PXL_20260429_141320182.jpg
     caption: Rocket Launch
     alt: Rocket Launch
+  - image: ../../assets/images/PXL_20260425_030756458.jpg
+    caption: Bill Murray Charity Event
+    alt: Bill Murray Charity Event
 ---
 I just started this blog, so I don't have a year of old posts to look back on. I'll have to tell you about 2026 instead of linking to other posts and summarizing them. The short version: I got married, watched a rocket launch, hunted for Petoskey stones, and stayed up late photographing meteors over Lake Huron.
 

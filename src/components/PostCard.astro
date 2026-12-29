@@ -10,13 +10,13 @@ interface Props {
 }
 
 const { post, photoHeight = 240, showExcerpt = true } = Astro.props;
-const { title, description, date, topic, cover, coverAlt } = post.data;
+const { title, description, date, topic, cover, coverAlt, coverFocus } = post.data;
 const href = `/posts/${post.id}/`;
 ---
 
 <article class="card">
   <a href={href} tabindex="-1" aria-hidden="true">
-    <Photo src={cover} alt={coverAlt ?? ''} height={photoHeight} tint={topicFor(topic).tint} />
+    <Photo src={cover} alt={coverAlt ?? ''} height={photoHeight} focus={coverFocus} tint={topicFor(topic).tint} />
   </a>
   <span class="tag">{topic}</span>
   <h3><a href={href}>{title}</a></h3>

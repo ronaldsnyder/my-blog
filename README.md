@@ -29,6 +29,7 @@ npm run preview    # serve the production build
 | `topic` | yes | `Cooking`, `Travel`, `Learning`, or `Life` |
 | `tags` | no | Free-form labels, e.g. `[pasta, Italian, weeknight]`. Each tag gets a page at `/tags/<tag>/`, and `/tags/` lists them all. Matching ignores case |
 | `cover`, `coverAlt`, `coverCaption` | no | Cover photo. Without one, cards show a tinted placeholder |
+| `coverFocus` | no | `top`, `middle` (default), or `bottom`: the part of the cover to keep when it's trimmed. Use `top` for tall photos of people |
 | `featured` | no | Puts the post in the big spot on the home page (newest featured wins) |
 | `draft` | no | `true` hides the post from the live site |
 | `gallery` | no | List of `{ image, caption, alt }`. Shows as a photo grid after the post |

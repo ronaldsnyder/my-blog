@@ -10,6 +10,7 @@ interface Props {
   radius?: number;
   tint?: string;
   label?: string;
+  focus?: 'top' | 'middle' | 'bottom';
   widths?: number[];
   sizes?: string;
   loading?: 'eager' | 'lazy';
@@ -22,16 +23,20 @@ const {
   radius = 16,
   tint = '#1A2630',
   label = 'Photo',
+  focus = 'middle',
   widths = [480, 800, 1200],
   sizes = '(max-width: 700px) 100vw, 400px',
   loading = 'lazy',
 } = Astro.props;
+
+// "Top" stops short of the very edge, so faces get a little headroom without too much sky.
+const position = { top: 'center 15%', middle: 'center', bottom: 'center 85%' }[focus];
 ---
 
 <div class="photo" style={`height:${height}px;border-radius:${radius}px;background:${tint}`}>
   {
     src ? (
-      <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={loading} class="img" />
+      <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={loading} class="img" style={`object-position:${position}`} />
     ) : (
       <div class="photo-ph">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

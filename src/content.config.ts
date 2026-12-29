@@ -18,6 +18,11 @@ const posts = defineCollection({
       cover: image().optional(),
       coverAlt: z.string().optional(),
       coverCaption: z.string().optional(),
+      // Which part of the cover to keep when it's trimmed to fit. Blank means middle.
+      coverFocus: z
+        .enum(['top', 'middle', 'bottom', ''])
+        .nullish()
+        .transform((focus) => focus || 'middle'),
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
       gallery: z

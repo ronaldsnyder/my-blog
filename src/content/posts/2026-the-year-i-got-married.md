@@ -8,6 +8,7 @@ draft: false
 cover: ../../assets/images/IMG_6293.jpg
 coverAlt: Shelli and Ron after the Wedding
 coverCaption: Wedding
+coverFocus: top
 gallery:
   - image: ../../assets/images/PXL_20260813_031407104.NIGHT.jpg
     caption: Perseid Meteor Shower
@@ -16,8 +17,6 @@ gallery:
     caption: Rocket Launch
     alt: Rocket Launch
 ---
-## 2026: The Year I Got Married
-
 I just started this blog, so I don't have a year of old posts to look back on. I'll have to tell you about 2026 instead of linking to other posts and summarizing them. The short version: I got married, watched a rocket launch, hunted for Petoskey stones, and stayed up late photographing meteors over Lake Huron.
 
 ### I married Shelli

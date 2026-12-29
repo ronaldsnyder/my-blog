@@ -20,7 +20,7 @@ interface Props {
 
 const { post, all } = Astro.props;
 const { Content } = await render(post);
-const { title, description, date, topic, tags, cover, coverAlt, coverCaption, gallery, recipe } = post.data;
+const { title, description, date, topic, tags, cover, coverAlt, coverCaption, coverFocus, gallery, recipe } = post.data;
 const t = topicFor(topic);
 const more = all.filter((p) => p.data.topic === topic && p.id !== post.id).slice(0, 3);
 const ogImage = cover ? (await getImage({ src: cover, width: 1200 })).src : undefined;
@@ -37,7 +37,7 @@ const ogImage = cover ? (await getImage({ src: cover, width: 1200 })).src : unde
   {
     cover && (
       <figure class="container cover">
-        <Photo src={cover} alt={coverAlt ?? ''} height={600} radius={20} tint={t.tint} widths={[800, 1200, 1800]} sizes="(max-width: 1240px) 100vw, 1200px" loading="eager" />
+        <Photo src={cover} alt={coverAlt ?? ''} height={600} focus={coverFocus} radius={20} tint={t.tint} widths={[800, 1200, 1800]} sizes="(max-width: 1240px) 100vw, 1200px" loading="eager" />
         {coverCaption && <figcaption>{coverCaption}</figcaption>}
       </figure>
     )

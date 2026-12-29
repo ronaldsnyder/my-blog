@@ -20,6 +20,7 @@ const latest = posts.filter((p) => p !== featured).slice(0, 6);
               src={featured.data.cover}
               alt={featured.data.coverAlt ?? ''}
               height={520}
+              focus={featured.data.coverFocus}
               radius={20}
               tint={topicFor(featured.data.topic).tint}
               label="Featured photo"

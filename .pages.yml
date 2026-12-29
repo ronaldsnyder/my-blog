@@ -56,6 +56,11 @@ content:
       - name: coverCaption
         label: Cover photo caption
         type: string
+      - name: coverFocus
+        label: Part of the cover photo to keep (pick top for tall photos of people)
+        type: select
+        options:
+          values: [top, middle, bottom]
       - name: gallery
         label: Photo gallery
         type: object
